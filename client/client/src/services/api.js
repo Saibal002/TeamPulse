@@ -1,5 +1,5 @@
 
-const API_BASE_URL = "http://localhost:5000/api";
+const API_BASE_URL = "https://teampulse-2.onrender.com/api";
 
 export const demoLogin = async (email) => {
   const response = await fetch(`${API_BASE_URL}/auth/demo-login`, {
