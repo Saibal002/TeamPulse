@@ -2,7 +2,9 @@
 
 TeamPulse is a full-stack employee performance management application designed to simplify monthly performance reviews, feedback tracking, and performance analysis.
 
-The application provides separate workspaces for managers and employees. Managers can evaluate employees across multiple performance criteria, submit monthly reviews, and use AI-powered analysis to understand performance patterns. Employees can access their personal performance history and review feedback through a centralized dashboard.
+The application provides separate workspaces for managers and employees. Managers can evaluate employees across multiple performance criteria, submit monthly reviews, and use AI-powered tools to understand performance patterns. Employees can access their personal performance history and manager feedback through a centralized dashboard.
+
+TeamPulse also includes a manager-only AI assistant that allows managers to ask questions about employee records, monthly reviews, performance scores, feedback, and team performance through an interactive floating chat interface.
 
 The project is built using React, Node.js, Express, Supabase PostgreSQL, and Groq AI.
 
@@ -12,6 +14,7 @@ The project is built using React, Node.js, Express, Supabase PostgreSQL, and Gro
 
 - [Features](#features)
 - [Technology Stack](#technology-stack)
+- [Dependencies and Libraries](#dependencies-and-libraries)
 - [Application Architecture](#application-architecture)
 - [Project Structure](#project-structure)
 - [Frontend Routes](#frontend-routes)
@@ -20,18 +23,25 @@ The project is built using React, Node.js, Express, Supabase PostgreSQL, and Gro
 - [Environment Configuration](#environment-configuration)
 - [Installation and Setup](#installation-and-setup)
 - [Testing API Endpoints](#testing-api-endpoints)
-- [AI Performance Analysis](#ai-performance-analysis)
+- [AI Integration](#ai-integration)
 - [Security Considerations](#security-considerations)
 - [Future Improvements](#future-improvements)
+- [Author](#author)
+- [License](#license)
 
 ---
 
 ## Features
 
-### Manager Workspace
+### 1. Manager Workspace
+
+Managers have access to the employee directory and performance review functionality.
+
+Features include:
 
 - View the employee directory.
 - Search employees by name or department.
+- Access individual employee review forms.
 - Submit monthly performance reviews.
 - Evaluate employees across three performance criteria:
   - Output Quality
@@ -41,8 +51,13 @@ The project is built using React, Node.js, Express, Supabase PostgreSQL, and Gro
 - Provide written performance feedback.
 - Prevent duplicate reviews for the same employee and month.
 - Generate AI-powered employee performance analysis.
+- Access the TeamPulse AI Assistant directly from the manager dashboard.
 
-### Employee Workspace
+### 2. Employee Workspace
+
+Employees have access to their personal performance information.
+
+Features include:
 
 - Access a personal performance dashboard.
 - View monthly performance history.
@@ -50,20 +65,53 @@ The project is built using React, Node.js, Express, Supabase PostgreSQL, and Gro
 - Read manager feedback.
 - Track performance over time.
 
-### AI-Powered Performance Analysis
+### 3. AI-Powered Employee Performance Analysis
 
 TeamPulse integrates Groq AI to provide an additional analytical layer over employee performance records.
 
-The analysis can provide:
+The performance analysis can provide:
 
 - Performance summaries.
 - Performance trend identification.
 - Employee strengths.
 - Areas for improvement.
 - Actionable recommendations.
-- Potential inconsistencies between scores and written feedback.
+- Potential inconsistencies between performance scores and written feedback.
 
-AI-generated analysis is intended to assist managers in understanding performance data. It does not make employment decisions or replace human judgment.
+The AI analysis is intended to assist managers in understanding employee performance data. It does not make employment decisions or replace human judgment.
+
+### 4. TeamPulse AI Assistant — Manager-Only Chatbot
+
+TeamPulse includes an interactive AI chatbot designed exclusively for managers.
+
+Instead of navigating to a separate page, managers can access the assistant through a floating chatbot icon located at the bottom-right corner of:
+
+- `ManagerDashboard.jsx`
+- `ReviewForm.jsx`
+
+The chatbot provides a conversational interface for asking questions about information stored in the TeamPulse database.
+
+**Supported areas include:**
+
+- Employee information.
+- Department information.
+- Monthly review records.
+- Performance scores.
+- Review completion status.
+- Employee performance trends.
+- Manager feedback.
+- Constructive performance improvement suggestions.
+
+**Scope restrictions:**
+
+- The chatbot is intended only for TeamPulse-related questions.
+- General knowledge and unrelated questions are rejected.
+- Answers must be grounded in the supplied TeamPulse database records.
+- The assistant must not invent employees, scores, reviews, or feedback.
+- The assistant does not browse the internet or retrieve external information.
+- It must not make hiring, firing, promotion, compensation, or other employment decisions.
+
+The chatbot uses Groq AI for question classification and response generation. Relevant questions and database context are transmitted to Groq for processing; therefore, the integration is not a fully local AI deployment.
 
 ---
 
@@ -88,7 +136,8 @@ AI-generated analysis is intended to assist managers in understanding performanc
 | Version Control | Git and GitHub |
 
 ---
-## Dependencies & Libraries
+
+## Dependencies and Libraries
 
 TeamPulse uses the following npm packages.
 
@@ -126,7 +175,7 @@ npm install -D vite @vitejs/plugin-react
 | `cors` | Controls cross-origin requests between frontend and backend. |
 | `dotenv` | Loads environment variables from the `.env` file. |
 | `@supabase/supabase-js` | Connects the backend to Supabase PostgreSQL. |
-| `groq-sdk` | Integrates Groq AI for performance analysis. |
+| `groq-sdk` | Integrates Groq AI for performance analysis and chatbot responses. |
 | `helmet` | Adds security-related HTTP headers. |
 | `express-rate-limit` | Limits repeated requests to protect API endpoints. |
 | `zod` | Validates environment variables and request data. |
@@ -164,9 +213,9 @@ npm install -D nodemon
 | Git | Source control and version management. |
 | GitHub | Remote repository hosting and collaboration. |
 
-### Install Everything from package.json
+### Install Dependencies from package.json
 
-For an existing checkout, you do not need to install every package individually.
+For an existing checkout, individual packages do not need to be installed manually.
 
 Run:
 
@@ -174,48 +223,64 @@ Run:
 # Backend
 cd server
 npm install
+```
 
-# Frontend — open a separate terminal
+Open a separate terminal:
+
+```bash
+# Frontend
 cd client/client
 npm install
 ```
 
-The package managers will install the dependencies recorded in their respective `package.json` files.
+The package managers install the dependencies recorded in their respective `package.json` files.
 
+The `package.json` and lock files are the source of truth for the exact installed package versions.
+
+---
 
 ## Application Architecture
 
 TeamPulse follows a client-server architecture.
 
 ```text
-                  USER
-                    |
-                    v
-           REACT FRONTEND
-             (Vite + CSS)
-                    |
-                    | HTTP Requests
-                    v
-            EXPRESS BACKEND
-                    |
-          +---------+---------+
-          |         |         |
-          v         v         v
-       AUTH      REVIEWS     AI
-       ROUTES     ROUTES    ROUTES
-          |         |         |
-          +---------+---------+
-                    |
-             +------+------+
-             |             |
-             v             v
-       SUPABASE DB       GROQ AI
-       (PostgreSQL)      API
+                         USER
+                           |
+                           v
+                   REACT FRONTEND
+                    (Vite + CSS)
+                           |
+                     HTTP Requests
+                           |
+                           v
+                    EXPRESS BACKEND
+                           |
+          +----------------+----------------+
+          |                |                |
+          v                v                v
+       AUTH             REVIEWS             AI
+       ROUTES            ROUTES           ROUTES
+          |                |                |
+          +----------------+----------------+
+                           |
+                    +------+------+
+                    |             |
+                    v             v
+               SUPABASE DB     GROQ AI
+               (PostgreSQL)     API
 ```
 
-The frontend communicates with the Express backend through HTTP requests.
+### Application Workflow
 
-The backend handles authentication checks, validation, database operations, and AI integration. Secret credentials are kept on the server and are not exposed to the React application.
+1. The user accesses the React frontend.
+2. The user signs in through the demo authentication system.
+3. The frontend communicates with the Express backend through HTTP requests.
+4. The backend performs authentication checks, role authorization, validation, and database operations.
+5. Supabase PostgreSQL stores employee and monthly review information.
+6. When an AI feature is requested, the backend retrieves the relevant records and communicates with Groq.
+7. The generated response is returned to the frontend.
+
+Secret credentials are maintained on the backend and are not exposed in the React application.
 
 ---
 
@@ -227,7 +292,12 @@ TeamPulse/
 ├── client/
 │   └── client/
 │       ├── public/
+│       │
 │       ├── src/
+│       │   ├── components/
+│       │   │   ├── ManagerAIWidget.jsx
+│       │   │   └── ManagerAIWidget.css
+│       │   │
 │       │   ├── pages/
 │       │   │   ├── Login.jsx
 │       │   │   ├── ManagerDashboard.jsx
@@ -255,7 +325,8 @@ TeamPulse/
 │   │   ├── auth.controller.js
 │   │   ├── manager.controller.js
 │   │   ├── review.controller.js
-│   │   └── ai.controller.js
+│   │   ├── ai.controller.js
+│   │   └── aiChat.controller.js
 │   │
 │   ├── middleware/
 │   │   ├── demoAuth.js
@@ -267,7 +338,8 @@ TeamPulse/
 │   │   ├── auth.routes.js
 │   │   ├── manager.routes.js
 │   │   ├── review.routes.js
-│   │   └── ai.routes.js
+│   │   ├── ai.routes.js
+│   │   └── aiChat.routes.js
 │   │
 │   ├── services/
 │   │   └── groq.service.js
@@ -286,7 +358,7 @@ TeamPulse/
 └── README.md
 ```
 
-*The structure above describes the main application modules; individual files may vary as development continues.*
+The structure describes the main application modules. Individual files may vary as development continues.
 
 ---
 
@@ -309,15 +381,25 @@ Allows a demo user to sign in using an email address.
 
 **2. `/manager`**
 
-Displays the manager workspace, including the employee directory, employee search, review actions, and AI analysis.
+Displays the manager workspace, including:
+
+- Employee directory.
+- Employee search.
+- Review actions.
+- AI performance analysis.
+- Floating TeamPulse AI chatbot.
 
 **3. `/manager/reviews/:employeeId`**
 
 Displays the monthly review form for the selected employee. The employee ID is passed as a URL parameter.
 
+The TeamPulse AI chatbot is also available on this page through the floating chat interface.
+
 **4. `/employee`**
 
 Displays the logged-in employee's performance history, monthly scores, and manager feedback.
+
+The chatbot is manager-only and is not displayed in the employee workspace.
 
 Protected frontend routes use the application's demo session information. Backend authorization is also applied to protected API requests.
 
@@ -476,6 +558,7 @@ Access rules:
 |---|---|---|---|
 | GET | `/ai/test` | Manager | Tests the AI integration |
 | GET | `/ai/analyze/:employeeId` | Manager | Generates an employee performance analysis |
+| POST | `/ai/chat` | Manager | Sends a question to the TeamPulse AI Assistant |
 
 #### Test AI Integration
 
@@ -505,15 +588,64 @@ The endpoint retrieves the employee's performance records and uses Groq AI to ge
 
 The analysis includes:
 
-- Summary
-- Trend
-- Strengths
-- Areas for improvement
-- Recommendations
-- Consistency flags
-- Disclaimer
+- Summary.
+- Trend.
+- Strengths.
+- Areas for improvement.
+- Recommendations.
+- Consistency flags.
+- Disclaimer.
 
-The analysis considers the available recent review history. If there is insufficient historical data, the trend may be reported as `insufficient_data`.
+The analysis considers the available review history. If there is insufficient historical data, the trend may be reported as `insufficient_data`.
+
+#### TeamPulse AI Chatbot
+
+```http
+POST /api/ai/chat
+Content-Type: application/json
+x-demo-user-id: MANAGER_UUID
+```
+
+Request body:
+
+```json
+{
+  "question": "Which employees have not received a review this month?"
+}
+```
+
+Example response:
+
+```json
+{
+  "answer": "Here is the review completion information based on the available TeamPulse records...",
+  "outOfScope": false
+}
+```
+
+An out-of-scope question returns a restricted-scope response:
+
+```json
+{
+  "answer": "I can only help with questions about TeamPulse employees, monthly reviews, performance scores, feedback, and team performance. Please ask a question related to your TeamPulse data.",
+  "outOfScope": true
+}
+```
+
+**Chatbot processing workflow:**
+
+1. The manager submits a question through the floating chat widget.
+2. The frontend sends the question to `/api/ai/chat`.
+3. The backend verifies manager access.
+4. Groq AI classifies whether the question is within the supported TeamPulse scope.
+5. Out-of-scope questions are rejected.
+6. For an in-scope question, the backend retrieves employee and monthly review records from Supabase.
+7. The backend constructs a restricted prompt using the retrieved data.
+8. Groq generates the response.
+9. The backend returns the answer to the frontend.
+10. The chat widget displays the response.
+
+The chatbot is not intended to function as a general-purpose AI assistant. It is designed to answer questions using the TeamPulse application data supplied to it.
 
 ---
 
@@ -584,7 +716,12 @@ GROQ_MODEL=openai/gpt-oss-20b
 
 Replace the placeholder values with your own credentials.
 
-**Important:** Never commit `.env` files or expose secret keys in frontend code.
+**Important:**
+
+- Never commit `.env` files.
+- Never expose Supabase secret keys in frontend code.
+- Never expose Groq API keys in frontend code.
+- Keep all private credentials on the backend.
 
 ---
 
@@ -626,6 +763,8 @@ database/schema.sql
 4. Configure the Supabase project URL and secret key in the backend `.env` file.
 
 ### 3. Configure the Backend
+
+Open a terminal:
 
 ```bash
 cd server
@@ -700,23 +839,72 @@ john@teampulse.demo
 9. Retrieve an employee's history using `GET /api/reviews/employee/:employeeId`.
 10. Test AI connectivity using `GET /api/ai/test`.
 11. Generate a performance analysis using `GET /api/ai/analyze/:employeeId`.
+12. Test the chatbot using `POST /api/ai/chat`.
+13. Test an unrelated question and verify that it is rejected as out of scope.
+
+For chatbot testing, use:
+
+```http
+POST /api/ai/chat
+```
+
+Example request body:
+
+```json
+{
+  "question": "Summarize the performance of employees in the Engineering department."
+}
+```
+
+Use the manager UUID in the request header.
 
 ---
 
-## AI Performance Analysis
+## AI Integration
 
-The AI integration uses Groq's API through a backend service.
+TeamPulse uses Groq AI through a backend service.
 
-The general workflow is:
+The AI integration has two primary capabilities.
+
+### 1. Employee Performance Analysis
+
+The performance analysis feature retrieves relevant employee review records and sends them to Groq for structured analysis.
+
+General workflow:
 
 1. A manager requests an employee analysis.
-2. The backend retrieves the employee's recent review records.
-3. The backend constructs an analysis prompt using the available review data.
+2. The backend retrieves the employee's available review history.
+3. The backend constructs an analysis prompt.
 4. Groq generates a structured analytical response.
 5. The backend processes the response.
 6. The frontend displays the analysis report.
 
-The AI provides decision-support information rather than making automated employment decisions.
+### 2. TeamPulse AI Assistant
+
+The chatbot extends the AI functionality with a conversational interface.
+
+Its main purpose is to make employee performance information easier for managers to access without manually navigating multiple records.
+
+Examples of supported questions:
+
+- Which employees have not been reviewed this month?
+- Show employees with an average performance score below 3.
+- Summarize the performance of a particular employee.
+- Which employees have improving or declining scores?
+- What are the common areas for improvement?
+- Summarize the feedback recorded for an employee.
+- Suggest constructive feedback based on an employee's review history.
+
+The chatbot uses a scope-classification step before processing the database context. It is designed to reject unrelated questions and answer only from the supplied TeamPulse records.
+
+**AI limitations and responsible use**
+
+- AI responses may contain inaccuracies.
+- Results depend on the completeness and accuracy of stored review records.
+- A trend should not be inferred when insufficient historical data exists.
+- AI recommendations are informational and must be reviewed by a manager.
+- The AI must not independently make employment decisions.
+- Groq is an external AI inference provider; relevant prompts and supplied database context are transmitted to it for processing.
 
 ---
 
@@ -732,7 +920,13 @@ The current implementation uses:
 - Backend role checks.
 - A Supabase server-side secret key.
 
-The demo user ID header is not secure authentication because a client can spoof it. The Supabase secret key also has elevated database privileges and must remain exclusively on the server.
+The demo user ID header is not secure authentication because a client can spoof it. Frontend route protection and session storage are also not sufficient security boundaries.
+
+The Supabase secret key has elevated database privileges and must remain exclusively on the server.
+
+Although Row Level Security is enabled on the database tables, the current backend uses a privileged server-side key. Therefore, database RLS alone does not enforce the application's end-user authorization model.
+
+The chatbot also sends relevant database context to Groq for inference. Only data needed for the intended AI functionality should be supplied.
 
 Before production deployment, the application should implement:
 
@@ -743,6 +937,8 @@ Before production deployment, the application should implement:
 - Least-privilege database access.
 - Production-ready RLS policies.
 - Secure session handling.
+- Input validation and output handling.
+- Appropriate AI data-minimization controls.
 - Production environment configuration and deployment practices.
 
 ---
@@ -759,6 +955,7 @@ Potential future enhancements include:
 - Review reminders and notifications.
 - Exportable performance reports.
 - More advanced AI trend analysis.
+- Improved chatbot conversation history.
 - Automated test coverage.
 - Production deployment.
 

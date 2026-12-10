@@ -92,3 +92,22 @@ export const analyzeEmployeePerformance = async (userId, employeeId) => {
 
   return data;
 };
+
+export const sendManagerAIMessage = async (userId, question) => {
+  const response = await fetch(`${API_BASE_URL}/ai/ai-chat`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-demo-user-id": userId,
+    },
+    body: JSON.stringify({ question }),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "TeamPulse AI request failed");
+  }
+
+  return data;
+};

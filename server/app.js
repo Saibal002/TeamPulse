@@ -11,6 +11,7 @@ import { authRoutes } from "./routes/auth.routes.js";
 import { managerRoutes } from "./routes/manager.routes.js";
 import { reviewRoutes } from "./routes/review.routes.js";
 import { aiRoutes } from "./routes/ai.routes.js";
+import { aiChatRoutes } from "./routes/aiChat.routes.js";
 
 import { notFound } from "./middleware/notFound.js";
 import { errorHandler } from "./middleware/errorHandler.js";
@@ -65,6 +66,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/manager", managerRoutes);
 app.use("/api/reviews", reviewRoutes);
 app.use("/api/ai", aiRoutes);
+app.use("/api/ai/ai-chat", aiChatRoutes);
 // Handle unknown routes
 app.use(notFound);
 

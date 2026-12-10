@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { createReview } from "../services/api";
+import ManagerAIWidget from "../components/ManagerAIWidget";
 
 function ReviewForm() {
   const { employeeId } = useParams();
@@ -49,6 +50,7 @@ function ReviewForm() {
 
   return (
     <main className="dashboard-page">
+      <ManagerAIWidget />
       <header className="dashboard-header">
         <h1>TeamPulse</h1>
         <span>Manager Workspace</span>

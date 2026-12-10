@@ -5,6 +5,7 @@ import {
   getEmployees,
   analyzeEmployeePerformance,
 } from "../services/api";
+import ManagerAIWidget from "../components/ManagerAIWidget";
 
 function ManagerDashboard() {
   const user = JSON.parse(sessionStorage.getItem("teampulse_user"));
@@ -61,6 +62,7 @@ function ManagerDashboard() {
 
   return (
     <main className="dashboard-page">
+      <ManagerAIWidget />
       <header className="dashboard-header">
         <h1>TeamPulse</h1>
         <span>Manager Workspace</span>
