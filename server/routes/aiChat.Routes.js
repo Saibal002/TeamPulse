@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { demoAuth } from "../middleware/demoAuth.js";
 import { authorizeRoles } from "../middleware/authorizeRoles.js";
-import { chatWithTeamPulseAI } from "../controllers/aiChat.contoller.js";
+import { chatWithTeamPulseAI } from "../controllers/aiChat.controller.js";
 
 const router = Router();
 
